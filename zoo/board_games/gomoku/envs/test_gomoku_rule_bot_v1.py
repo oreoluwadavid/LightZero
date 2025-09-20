@@ -18,6 +18,7 @@ class TestExpertActionV1:
             bot_action_type='v1',  # {'v0', 'v1', 'alpha_beta_pruning'}
             prob_random_action_in_bot=0.,
             check_action_to_connect4_in_bot_v0=False,
+            screen_scaling=True,
         )
         env = GomokuEnv(cfg)
         test_episodes = 1
@@ -54,5 +55,5 @@ class TestExpertActionV1:
                     break
 
 
-test = TestExpertActionV1()
-test.test_naive()
+# test = TestExpertActionV1()
+# test.test_naive()

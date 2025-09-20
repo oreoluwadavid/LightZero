@@ -4,9 +4,8 @@ from datetime import datetime
 from typing import Callable, Union, Dict, List
 from typing import Optional
 
-import dmc2gym
-# import gymnasium as gym
-import gym
+import gymnasium as gym
+import shimmy.dm_control_compatibility
 import matplotlib.pyplot as plt
 import numpy as np
 from ding.envs import BaseEnv, BaseEnvTimestep, WarpFrameWrapper, ScaledFloatFrameWrapper, \
@@ -49,156 +48,6 @@ def dmc2gym_reward_space(minimum=0, maximum=1, dtype=np.float32) -> Callable:
     return reward_space
 
 
-dmc2gym_env_info = {
-    "acrobot": {
-        "swingup": {
-            "observation_space": dmc2gym_observation_space(6),
-            "state_space": dmc2gym_state_space(6),
-            "action_space": dmc2gym_action_space(1),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "cartpole": {
-        "balance": {
-            "observation_space": dmc2gym_observation_space(5),
-            "state_space": dmc2gym_state_space(4),
-            "action_space": dmc2gym_action_space(1),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "swingup": {
-            "observation_space": dmc2gym_observation_space(5),
-            "state_space": dmc2gym_state_space(4),
-            "action_space": dmc2gym_action_space(1),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "balance_sparse": {
-            "observation_space": dmc2gym_observation_space(5),
-            "state_space": dmc2gym_state_space(4),
-            "action_space": dmc2gym_action_space(1),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "swingup_sparse": {
-            "observation_space": dmc2gym_observation_space(5),
-            "state_space": dmc2gym_state_space(4),
-            "action_space": dmc2gym_action_space(1),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "cheetah": {
-        "run": {
-            "observation_space": dmc2gym_observation_space(17),
-            "state_space": dmc2gym_state_space(18),
-            "action_space": dmc2gym_action_space(6),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "ball_in_cup": {
-        "catch": {
-            "observation_space": dmc2gym_observation_space(8),
-            "state_space": dmc2gym_state_space(8),
-            "action_space": dmc2gym_action_space(2),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "finger": {
-        "spin": {
-            "observation_space": dmc2gym_observation_space(9),
-            "state_space": dmc2gym_state_space(9),
-            "action_space": dmc2gym_action_space(2),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "turn_easy": {
-            "observation_space": dmc2gym_observation_space(12),
-            "state_space": dmc2gym_state_space(12),
-            "action_space": dmc2gym_action_space(2),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "turn_hard": {
-            "observation_space": dmc2gym_observation_space(12),
-            "state_space": dmc2gym_state_space(12),
-            "action_space": dmc2gym_action_space(2),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "hopper": {
-        "hop": {
-            "observation_space": dmc2gym_observation_space(15),
-            "state_space": dmc2gym_state_space(14),
-            "action_space": dmc2gym_action_space(4),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "stand": {
-            "observation_space": dmc2gym_observation_space(15),
-            "state_space": dmc2gym_state_space(14),
-            "action_space": dmc2gym_action_space(4),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "pendulum": {
-        "swingup": {
-            "observation_space": dmc2gym_observation_space(3),
-            "state_space": dmc2gym_state_space(3),
-            "action_space": dmc2gym_action_space(1),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "quadruped": {
-        "run": {
-            "observation_space": dmc2gym_observation_space(78),
-            "state_space": dmc2gym_state_space(78),
-            "action_space": dmc2gym_action_space(12),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "walk": {
-            "observation_space": dmc2gym_observation_space(78),
-            "state_space": dmc2gym_state_space(78),
-            "action_space": dmc2gym_action_space(12),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "reacher": {
-        "easy": {
-            "observation_space": dmc2gym_observation_space(6),
-            "state_space": dmc2gym_state_space(6),
-            "action_space": dmc2gym_action_space(2),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "hard": {
-            "observation_space": dmc2gym_observation_space(6),
-            "state_space": dmc2gym_state_space(6),
-            "action_space": dmc2gym_action_space(2),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "walker": {
-        "run": {
-            "observation_space": dmc2gym_observation_space(24),
-            "state_space": dmc2gym_state_space(24),
-            "action_space": dmc2gym_action_space(6),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "stand": {
-            "observation_space": dmc2gym_observation_space(24),
-            "state_space": dmc2gym_state_space(24),
-            "action_space": dmc2gym_action_space(6),
-            "reward_space": dmc2gym_reward_space()
-        },
-        "walk": {
-            "observation_space": dmc2gym_observation_space(24),
-            "state_space": dmc2gym_state_space(24),
-            "action_space": dmc2gym_action_space(6),
-            "reward_space": dmc2gym_reward_space()
-        }
-    },
-    "humanoid": {
-        "run": {
-            "observation_space": dmc2gym_observation_space(67),
-            "state_space": dmc2gym_state_space(54),
-            "action_space": dmc2gym_action_space(21),
-            "reward_space": dmc2gym_reward_space()
-        }
-    }
-}
 
 
 @ENV_REGISTRY.register('dmc2gym_lightzero')
@@ -248,23 +97,8 @@ class DMC2GymEnv(BaseEnv):
         default_config = self.default_config()
         default_config.update(cfg)
         self._cfg = default_config
-
-        assert self._cfg.domain_name in dmc2gym_env_info, '{}/{}'.format(self._cfg.domain_name, dmc2gym_env_info.keys())
-        assert self._cfg.task_name in dmc2gym_env_info[
-            self._cfg.domain_name], '{}/{}'.format(self._cfg.task_name, dmc2gym_env_info[self._cfg.domain_name].keys())
-
         self._init_flag = False
         self._replay_path = self._cfg.replay_path
-
-        self._observation_space_origin = dmc2gym_env_info[self._cfg.domain_name][self._cfg.task_name]["observation_space"](
-            from_pixels=self._cfg["from_pixels"],
-            height=self._cfg["height"],
-            width=self._cfg["width"],
-            channels_first=self._cfg["channels_first"]
-        )
-        self._action_space = dmc2gym_env_info[self._cfg.domain_name][self._cfg.task_name]["action_space"]
-        self._reward_space = dmc2gym_env_info[self._cfg.domain_name][self._cfg.task_name]["reward_space"](
-            self._cfg["frame_skip"])
         self._save_replay_gif = cfg.save_replay_gif
         self._replay_path_gif = cfg.replay_path_gif
         self._save_replay_count = 0
@@ -275,18 +109,19 @@ class DMC2GymEnv(BaseEnv):
         if necessary. Returns the first observation.
         """
         if not self._init_flag:
-            self._env = dmc2gym.make(
-                domain_name=self._cfg["domain_name"],
-                task_name=self._cfg["task_name"],
-                seed=1,
+            env_id = f'dm_control/{self._cfg.domain_name}-{self._cfg.task_name}-v0'
+            self._env = gym.make(
+                id=env_id,
                 visualize_reward=self._cfg["visualize_reward"],
                 from_pixels=self._cfg["from_pixels"],
                 height=self._cfg["height"],
                 width=self._cfg["width"],
                 frame_skip=self._cfg["frame_skip"],
                 channels_first=self._cfg["channels_first"],
-                render_image=self._cfg["render_image"]
             )
+            self._observation_space = self._env.observation_space
+            self._action_space = self._env.action_space
+            self._reward_space = self._env.reward_space
 
             # optional env wrapper
             if self._cfg['warp_frame']:

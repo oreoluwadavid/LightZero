@@ -5,6 +5,10 @@ from easydict import EasyDict
 from ding.torch_utils import to_list
 from lzero.mcts.buffer.game_buffer_efficientzero import EfficientZeroGameBuffer
 
+class MockGameSegment:
+    def __init__(self, data):
+        self.action_segment = data
+
 config = EasyDict(
     dict(
         batch_size=10,
@@ -16,6 +20,11 @@ config = EasyDict(
         use_priority=True,
         action_type='fixed_action_space',
         game_segment_length=20,
+        model=EasyDict(
+            value_support_range=(-10., 11., 1.),
+            reward_support_range=(-10., 11., 1.),
+            action_space_size=1,
+        )
     )
 )
 
@@ -29,11 +38,11 @@ def test_push():
 
     # _push_game_segment
     for i in range(20):
-        buffer._push_game_segment(to_list(np.multiply(i, data)), meta)
+        buffer._push_game_segment(MockGameSegment(to_list(np.multiply(i, data))), meta)
     assert buffer.get_num_of_game_segments() == 20
 
     # push_game_segments
-    buffer.push_game_segments([[data, data], [meta, meta]])
+    buffer.push_game_segments([[MockGameSegment(data), MockGameSegment(data)], [meta, meta]])
     assert buffer.get_num_of_game_segments() == 22
 
     # Clear
@@ -54,7 +63,7 @@ def test_update_priority():
 
     # _push_game_segment
     for i in range(20):
-        buffer._push_game_segment(to_list(np.multiply(i, data)), meta)
+        buffer._push_game_segment(MockGameSegment(to_list(np.multiply(i, data))), meta)
     assert buffer.get_num_of_game_segments() == 20
 
     # fake data
@@ -82,8 +91,8 @@ def test_sample_orig_data():
     meta_2 = {'done': True, 'unroll_plus_td_steps': 5, 'priorities': np.array([0.9 for i in range(10)])}
 
     # push
-    buffer._push_game_segment(data_1, meta_1)
-    buffer._push_game_segment(data_2, meta_2)
+    buffer._push_game_segment(MockGameSegment(data_1), meta_1)
+    buffer._push_game_segment(MockGameSegment(data_2), meta_2)
 
     context = buffer._sample_orig_data(batch_size=2)
     # context = (game_lst, game_pos_lst, indices_lst, weights, make_time)

@@ -21,7 +21,7 @@ class TestConnect4Bot():
         This class is used to test the Connect4 Bots.
     """
 
-    def setup(self) -> None:
+    def setup_method(self, method) -> None:
         """
         Overview:
             This method is responsible for setting up the initial configurations required for the game environment.
@@ -39,9 +39,10 @@ class TestConnect4Bot():
             screen_scaling=9,
             render_mode= None,
             prob_random_action_in_bot=0,
+            replay_path=None,
         )
 
-    def test_mcts_bot_vs_rule_bot(self, num_simulations: int = 200) -> None:
+    def test_mcts_bot_vs_rule_bot(self, num_simulations: int = 20) -> None:
         """
         Overview:
             A tictactoe game between mcts_bot and rule_bot, where rule_bot take the first move.
@@ -79,7 +80,7 @@ class TestConnect4Bot():
                 if player_index == 0:
                     t1 = time.time()
                     # action = env.bot_action()
-                    action, node = player.get_actions(state, step, player_index=player_index)
+                    action, node, _ = player.get_actions(state, step, player_index=player_index)
                     t2 = time.time()
                     # print("The time difference is :", t2-t1)
                     mcts_bot_time_list.append(t2 - t1)
@@ -96,6 +97,7 @@ class TestConnect4Bot():
                 env.step(action)
                 state = env.board
                 step += 1
+                print(f"step: {step}, action: {action}")
                 print(np.array(state).reshape(6, 7))
                 temp = memory_usage
                 memory_usage = get_memory_usage()

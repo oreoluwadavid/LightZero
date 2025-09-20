@@ -410,6 +410,7 @@ class GomokuEnv(BaseEnv):
         elif winner == -1 and not done:
             # episode is not done
             reward = None
+        print(f"done: {done}, winner: {winner}, reward: {reward}")
         return done, reward
 
     def random_action(self):

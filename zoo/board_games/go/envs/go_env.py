@@ -10,7 +10,8 @@ import pygame
 from ding.envs import BaseEnv, BaseEnvTimestep
 from ding.utils import ENV_REGISTRY
 from gymnasium import spaces
-from pettingzoo.classic.go import coords, go
+from pettingzoo.classic import go_v5
+from pettingzoo.classic.go import coords, go, go_base
 from pettingzoo.utils.agent_selector import agent_selector
 
 
@@ -34,6 +35,7 @@ class GoEnv(BaseEnv):
         self._overwrite_go_global_variables(board_size=board_size)
         self._komi = komi
 
+        self._env = None
         self.agents = ['black_0', 'white_0']
         self.num_agents = len(self.agents)
 
@@ -79,21 +81,15 @@ class GoEnv(BaseEnv):
     def _check_bounds(self, c):
         return 0 <= c[0] < self._N and 0 <= c[1] < self._N
 
+    def _is_game_over(self):
+        return self._env.terminations[self._env.agent_selection] or self._env.truncations[self._env.agent_selection]
+
     def _encode_player_plane(self, agent):
         if agent == self.possible_agents[0]:
             return np.zeros([self._N, self._N], dtype=bool)
         else:
             return np.ones([self._N, self._N], dtype=bool)
 
-    def _encode_board_planes(self, agent):
-        agent_factor = go.BLACK if agent == self.possible_agents[0] else go.WHITE
-        current_agent_plane_idx = np.where(self._go.board == agent_factor)
-        opponent_agent_plane_idx = np.where(self._go.board == -agent_factor)
-        current_agent_plane = np.zeros([self._N, self._N], dtype=bool)
-        opponent_agent_plane = np.zeros([self._N, self._N], dtype=bool)
-        current_agent_plane[current_agent_plane_idx] = 1
-        opponent_agent_plane[opponent_agent_plane_idx] = 1
-        return current_agent_plane, opponent_agent_plane
 
     def _int_to_name(self, ind):
         return self.possible_agents[ind]
@@ -103,9 +99,6 @@ class GoEnv(BaseEnv):
 
     def _convert_to_dict(self, list_of_list):
         return dict(zip(self.possible_agents, list_of_list))
-
-    def _encode_legal_actions(self, actions):
-        return np.where(actions == 1)[0]
 
     def _encode_rewards(self, result):
         return [1, -1] if result == 1 else [-1, 1]
@@ -120,7 +113,9 @@ class GoEnv(BaseEnv):
 
     def reset(self):
         self.has_reset = True
-        self._go = go.Position(board=None, komi=self._komi)
+        if self._env is None:
+            self._env = go_v5.env(board_size=self._N, komi=self._komi)
+        self._env.reset()
         self.agents = self.possible_agents[:]
         self._agent_selector.reinit(self.agents)
         self.agent_selection = self._agent_selector.reset()
@@ -128,30 +123,10 @@ class GoEnv(BaseEnv):
         self.rewards = self._convert_to_dict(np.array([0.0, 0.0]))
         self.dones = self._convert_to_dict([False for _ in range(self.num_agents)])
         self.infos = self._convert_to_dict([{} for _ in range(self.num_agents)])
-        self.next_legal_moves = self._encode_legal_actions(self._go.all_legal_moves())
-        self._last_obs = self.observe(self.agents[0])
-        self.board_history = np.zeros((self._N, self._N, 16), dtype=bool)
 
-        self.current_player_index = 0
+        observation, _, _, _, _ = self._env.last()
+        return observation
 
-        for agent, reward in self.rewards.items():
-            self._cumulative_rewards[agent] += reward
-
-        agent = self.agent_selection
-        current_index = self.agents.index(agent)
-        self.current_player_index = current_index
-        obs = self.observe(agent)
-        return obs
-
-    def observe(self, agent):
-        player_plane = self._encode_player_plane(agent)
-        observation = np.dstack((self.board_history, player_plane))
-        legal_moves = self.next_legal_moves if agent == self.agent_selection else []
-        action_mask = np.zeros((self._N * self._N) + 1, 'int8')
-        for i in legal_moves:
-            action_mask[i] = 1
-
-        return {'observation': observation, 'action_mask': action_mask}
 
     def set_game_result(self, result_val):
         for i, name in enumerate(self.agents):
@@ -163,46 +138,24 @@ class GoEnv(BaseEnv):
     def step(self, action):
         if self.dones[self.agent_selection]:
             return self._was_done_step(action)
-        self._go = self._go.play_move(coords.from_flat(action))
-        self._last_obs = self.observe(self.agent_selection)
-        current_agent_plane, opponent_agent_plane = self._encode_board_planes(self.agent_selection)
-        self.board_history = np.dstack((current_agent_plane, opponent_agent_plane, self.board_history[:, :, :-2]))
-        next_player = self._agent_selector.next()
-
-        current_agent = next_player  # 'black_0', 'white_0'
-        current_index = self.agents.index(current_agent)  # 0, 1
-        self.current_player_index = current_index
-
-        if self._go.is_game_over():
-            self.dones = self._convert_to_dict([True for _ in range(self.num_agents)])
-            self.rewards = self._convert_to_dict(self._encode_rewards(self._go.result()))
-            self.next_legal_moves = [self._N * self._N]
-        else:
-            self.next_legal_moves = self._encode_legal_actions(self._go.all_legal_moves())
-        self.agent_selection = next_player if next_player else self._agent_selector.next()
-
+        self._env.step(action)
+        observation, reward, done, truncation, info = self._env.last()
+        self.dones[self.agent_selection] = done
+        self.rewards[self.agent_selection] = reward
+        self.infos[self.agent_selection] = info
         # self._accumulate_rewards()
         for agent, reward in self.rewards.items():
             self._cumulative_rewards[agent] += reward
-        # observation, reward, done, info = env.last()
-        agent = self.agent_selection
-        current_index = self.agents.index(agent)
-        self.current_player_index = current_index
-        observation = self.observe(agent)
-        return BaseEnvTimestep(observation, self._cumulative_rewards[agent], self.dones[agent], self.infos[agent])
+        self.agent_selection = self._agent_selector.next()
+        return BaseEnvTimestep(observation, reward, done, info)
 
     def legal_actions(self):
         pass
 
     def legal_moves(self):
-        if self._go.is_game_over():
-            self.dones = self._convert_to_dict([True for _ in range(self.num_agents)])
-            self.rewards = self._convert_to_dict(self._encode_rewards(self._go.result()))
-            self.next_legal_moves = [self._N * self._N]
-        else:
-            self.next_legal_moves = self._encode_legal_actions(self._go.all_legal_moves())
-
-        return self.next_legal_moves
+        observation, _, _, _, _ = self._env.last()
+        action_mask = observation['action_mask']
+        return np.where(action_mask == 1)[0]
 
     def random_action(self):
         action_list = self.legal_moves()
@@ -246,7 +199,7 @@ class GoEnv(BaseEnv):
         if mode == "human":
             pygame.event.get()
 
-        size = go.N
+        size = self._N
 
         # Load and scale all of the necessary images
         tile_size = (screen_width) / size
@@ -288,11 +241,12 @@ class GoEnv(BaseEnv):
 
         offset = tile_size * (1 / 6)
         # Blit the necessary chips and their positions
+        board = self._env.state()
         for i in range(0, size):
             for j in range(0, size):
-                if self._go.board[i][j] == go.BLACK:
+                if board[i][j] == go_base.BLACK:
                     self.screen.blit(black_stone, ((i * (tile_size) + offset), int(j) * (tile_size) + offset))
-                elif self._go.board[i][j] == go.WHITE:
+                elif board[i][j] == go_base.WHITE:
                     self.screen.blit(white_stone, ((i * (tile_size) + offset), int(j) * (tile_size) + offset))
 
         if mode == "human":

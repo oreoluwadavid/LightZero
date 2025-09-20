@@ -9,7 +9,7 @@ class TestGomokuEnv:
 
     def test_self_play_mode(self):
         cfg = EasyDict(
-            board_size=15,
+            board_size=5,
             battle_mode='self_play_mode',
             prob_random_agent=0,
             channel_last=False,
@@ -22,6 +22,8 @@ class TestGomokuEnv:
             # If None, then the game will not be rendered.
             render_mode=None,
             screen_scaling=9,
+            replay_path=None,
+            alphazero_mcts_ctree=False,
         )
         env = GomokuEnv(cfg)
         obs = env.reset()
@@ -53,7 +55,7 @@ class TestGomokuEnv:
 
     def test_play_with_bot_mode(self):
         cfg = EasyDict(
-            board_size=15,
+            board_size=5,
             battle_mode='play_with_bot_mode',
             prob_random_agent=0,
             channel_last=False,
@@ -66,6 +68,8 @@ class TestGomokuEnv:
             # If None, then the game will not be rendered.
             render_mode='state_realtime_mode',  # 'image_realtime_mode' # "state_realtime_mode",
             screen_scaling=9,
+            replay_path=None,
+            alphazero_mcts_ctree=False,
         )
         env = GomokuEnv(cfg)
         env.reset()

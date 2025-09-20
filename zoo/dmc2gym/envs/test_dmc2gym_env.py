@@ -15,6 +15,9 @@ class TestDMC2GymEnv:
             "frame_skip": 2,
             "from_pixels": True,
             "from_stack": 1,
+            "save_replay_gif": False,
+            "replay_path": None,
+            "replay_path_gif": None,
             # "from_stack": 3,
         }))
         env.seed(314, dynamic_seed=False)

@@ -350,7 +350,7 @@ class MCTS(object):
         return current_node
     
     def print_tree(self, node, indent="*"):
-        print(indent + str(np.array(node.env.board).reshape(6,7)) + str(node.visit_count))
+        print(indent + str(np.array(node.env.board)) + str(node.visit_count))
         for child in node.children:
             self.print_tree(child, indent + "*")
 
@@ -417,7 +417,7 @@ class MCTSBot:
             node = node_stack[-1]
             node_stack.pop()
             node_dict = {}
-            node_dict['node_id'] = np.array(node.env.board).reshape(6,7)
+            node_dict['node_id'] = str(np.array(node.env.board))
             node_dict['visit_count'] = node.visit_count
             # node_dict['policy_prior'] = node.prior
             node_dict['value'] = node.value
@@ -427,8 +427,8 @@ class MCTSBot:
             for child in node.children:
                 # child.parent_simulation_index = node.simulation_index
                 edge_dict = {}
-                edge_dict['parent_id'] = np.array(node.env.board).reshape(6,7)
-                edge_dict['child_id'] = np.array(child.env.board).reshape(6,7)
+                edge_dict['parent_id'] = str(np.array(node.env.board))
+                edge_dict['child_id'] = str(np.array(child.env.board))
                 edge_topology_list.append(edge_dict)
                 node_stack.append(child)
         return edge_topology_list, node_id_list, node_topology_list
@@ -439,7 +439,7 @@ class MCTSBot:
             node_id_list = []
             node = root
             node_dict = {}
-            node_dict['node_id'] = np.array(node.env.board).reshape(6,7)
+            node_dict['node_id'] = str(np.array(node.env.board))
             node_dict['visit_count'] = node.visit_count
             # node_dict['policy_prior'] = node.prior
             node_dict['value'] = node.value
@@ -448,11 +448,11 @@ class MCTSBot:
             for child in node.children:
                 # child.parent_simulation_index = node.simulation_index
                 edge_dict = {}
-                edge_dict['parent_id'] = np.array(node.env.board).reshape(6,7)
-                edge_dict['child_id'] = np.array(child.env.board).reshape(6,7)
+                edge_dict['parent_id'] = str(np.array(node.env.board))
+                edge_dict['child_id'] = str(np.array(child.env.board))
                 edge_topology_list.append(edge_dict)
                 node_dict = {}
-                node_dict['node_id'] = np.array(child.env.board).reshape(6,7)
+                node_dict['node_id'] = str(np.array(child.env.board))
                 node_dict['visit_count'] = child.visit_count
                 # node_dict['policy_prior'] = node.prior
                 node_dict['value'] = child.value

@@ -16,6 +16,11 @@ cfg = dict(
     bot_action_type='alpha_beta_pruning',  # options: {'v0', 'alpha_beta_pruning'}
     prob_random_action_in_bot=0.,
     check_action_to_connect4_in_bot_v0=False,
+    screen_scaling=9,
+    render_mode=None,
+    replay_path=None,
+    alphazero_mcts_ctree=False,
+    alphabeta_search_depth=2,
 )
 
 
@@ -49,6 +54,7 @@ class TestGomokuBot:
                 player_index = 0
             env.step(action)
             state = env.board
+            print(f"action: {action}")
             print('-' * 15)
             print(state)
 
